@@ -88,6 +88,8 @@ $variant = 13 // <13..14>
 $variant = 15
 #case:cow_init { 1 = 0 } 'Быки и коровы'
 #case:mine_init { 1 = 0 } 'Сапёр'
+#case:science { 1 = 1 } 'Исследования'
+
 
 #site:start
 $erace               = <1..5>
@@ -141,7 +143,7 @@ $temp_7 = $[$L]chars.science
 #site:race
 #raim:f
 #case:inc 'Увеличить' { $fbonus > 0 } #order:1
-#case:dec 'Уменьшить' #order:2
+#case:dec 'Уменьшить' { 1 = 0 } #order:2
 #case:rand_3 'Играть' { $fbonus = 0 and $erace = 1 } #order:3
 $echars = 7573
 $ebonus = 2 
@@ -338,7 +340,7 @@ $ebonus = $ebonus - 1
 #end
 
 #site:init
-$pop_1 = ((($fchars.chaotic - 1) * <1..10>) + 1000) * 32 + 1
+$pop_1 = ((($fchars.chaotic - 1) * <1..10>) + 1000) * 32 + 1 + (($frace = 5) * 8)
 $pop_2 = ((($fchars.chaotic - 1) * <1..10>) +  100) * 32 + 1
 $pop_3 = ((($fchars.chaotic - 1) * <1..10>) +  100) * 32 + 1
 $pop_4 = ((($fchars.chaotic - 1) * <1..10>) + 1000) * 32
@@ -393,14 +395,14 @@ $temp_6 = $pop_6.science
 #site:main
 #page:1
 #paim
-#case:select 'Другая планета'                        #order:1
-#case:train  'Тренировать'                           #order:2
+#case:select 'Другая планета'                         #order:1
+#case:train  'Тренировать'                            #order:2
 $temp_8 = 0
-#case:transf 'Переместить'                           #order:3
-//#case:attack 'Атаковать'    { $temp_2 + $temp_3 > 0} #order:4
-//#case:scienc 'Исследования' { $temp_6 > 0 }          #order:5
-//#case:intelg 'Разведка'     { $temp_5 > 0 }          #order:6
-#case:wait   'Ждать'                                 #order:7
+#case:transf 'Переместить'                            #order:3
+//#case:attack 'Атаковать'   { $temp_2 + $temp_3 > 0} #order:4
+#case:science 'Исследования' { $temp_6 > 0 }          #order:5
+//#case:intelg 'Разведка'    { $temp_5 > 0 }          #order:6
+#case:wait   'Ждать'                                  #order:7
 
 #site:select
 #page:1
@@ -811,10 +813,6 @@ $temp_2 = 0
 
 #site:wait
 #case:transf_1
-
-#site:scienc #win
-#page:1
-...
 
 #site:intelg #win
 #page:1
@@ -4228,6 +4226,111 @@ $CRJ5  = 0
 #site:cross_check
 #case:game_win { $CRE8 = 1 and $CRF8 = 1 and $CRE7 = 1 and $CRF7 = 1 and $CRC6 = 2 and $CRD6 = 2 and $CRE6 = 3 and $CRF6 = 3 and $CRG6 = 4 and $CRH6 = 4 and $CRC5 = 2 and $CRD5 = 2 and $CRE5 = 3 and $CRF5 = 3 and $CRG5 = 4 and $CRH5 = 4 and $CRE4 = 5 and $CRF4 = 5 and $CRE3 = 5 and $CRF3 = 5 }
 #case:cross { $CRE8 <> 1 or $CRF8 <> 1 or $CRE7 <> 1 or $CRF7 <> 1 or $CRC6 <> 2 or $CRD6 <> 2 or $CRE6 <> 3 or $CRF6 <> 3 or $CRG6 <> 4 or $CRH6 <> 4 or $CRC5 <> 2 or $CRD5 <> 2 or $CRE5 <> 3 or $CRF5 <> 3 or $CRG5 <> 4 or $CRH5 <> 4 or $CRE4 <> 5 or $CRF4 <> 5 or $CRE3 <> 5 or $CRF3 <> 5 }
+
+#var:fsc #range:0..8191 #default:0 #hide
+  #field:c3    #mod:2 // Беспроводная передача энергии (П+1..2)
+  #field:c2    #mod:2 // Координация роя (А+1..2)
+  #field:c1    #mod:2 // Тактические компьютеры (З+1..2)
+  #field:b3    #mod:2 // Продвинутая логистика (Х-1..2)
+  #field:b2    #mod:2 // Квантовая криптография (Р+1)
+  #field:b1    #mod:2 // Боевые дроны (А+1)
+  #field:a3    #mod:2 // Продвинутое ИИ (И+1)
+  #field:a2    #mod:2 // Гидропоника (П+1)
+  #field:a1    #mod:2 // Клонирование населения (В+1..2)
+  #field:level #mod:4 // Технологический уровень
+  #field:ix    #mod:4 // Текущее исследование (на текущем ТУ, 0 - пусто)
+
+#var:fscyears #range:0..1000 #default:0 #hide
+  #text:0..0 ''
+  #text:1..1000 '($fscyears циклов)'
+
+#macro:scdesc
+  #text:0..15      ''
+  #text:16..16     'Клонирование населения'
+  #text:32..32     'Гидропоника'
+  #text:64..64     'Продвинутое ИИ'
+  #text:128..128   'Боевые дроны'
+  #text:256..256   'Квантовая криптография'
+  #text:512..512   'Продвинутая логистика'
+  #text:1024..1024 'Тактические компьютеры'
+  #text:2048..2048 'Координация роя'
+  #text:4096..4096 'Беспроводная передача энергии'
+#end
+
+#macro:scdesce
+  #text:0..15      ''
+  #text:16..16     'Клонирование населения @fscyears'
+  #text:32..32     'Гидропоника @fscyears'
+  #text:64..64     'Продвинутое ИИ @fscyears'
+  #text:128..128   'Боевые дроны @fscyears'
+  #text:256..256   'Квантовая криптография @fscyears'
+  #text:512..512   'Продвинутая логистика @fscyears'
+  #text:1024..1024 'Тактические компьютеры @fscyears'
+  #text:2048..2048 'Координация роя @fscyears'
+  #text:4096..4096 'Беспроводная передача энергии @fscyears'
+#end
+
+#for:i:1..5
+  #var:fsc[$i]0 #range:0..8191 #default:0 #hide
+    #scdesc
+  #var:fsc[$i]1 #range:0..8191 #default:0 #hide
+    #scdesce
+#end
+
+#macro:scaim
+^Исследования:^
+^------------------------^
+@fsc10%@fsc11%
+@fsc20%@fsc21%
+@fsc30%@fsc31%
+@fsc40%@fsc41%
+@fsc50%@fsc51%
+#end
+
+#site:science
+#for:i:1..5
+  $fsc[$i]0 = 0
+  $fsc[$i]1 = 0
+#end
+$fscyears = 5   // DEBUG:
+$fsc = 4368 + 2 // DEBUG:
+$temp_7 = 16
+$temp_8 = 1
+$temp_9 = 4368 div 16 //$fsc div 16
+#case:science_cont
+
+#site:science_cont
+#case:science_view  { $temp_9 = 0 and $fsc.ix = 0 }
+#case:science_curr  { $temp_9 = 0 and $fsc.ix > 0 }
+$temp_7 = 16
+$temp_9 = ($fsc.level * 3) + $fsc.ix
+#case:science_parse { $temp_9 > 0 and (($temp_9 mod 2) = 0) }
+#for:i:1..5
+  #case:science_parse { $temp_9 > 0 and (($temp_9 mod 2) > 0) and $temp_8 = [$i] }
+    $fsc[$i]0 = $temp_7
+    $temp_8 = $temp_8 + 1
+#end
+
+#site:science_parse
+$temp_7 = $temp_7 * 2
+$temp_9 = $temp_9 div 2
+#case:science_cont
+
+#site:science_curr
+#for:i:1..5
+  #case:science_view { $temp_9 = 0 and $temp_8 = [$i] }
+    $fsc[$i]1 = $temp_7
+#end
+#case:science_curr_cont { $temp_9 > 0 }
+
+#site:science_curr_cont
+$temp_7 = $temp_7 * 2
+$temp_9 = $temp_9 - 1
+#case:science_curr
+
+#site:science_view #win
+#scaim
+// TODO: Если нет текущих исследований принять запрос на исследование на текущем тире
 
 #position:entry:96:399
 #position:inc:96:441
