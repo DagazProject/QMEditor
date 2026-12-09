@@ -129,13 +129,13 @@ $temp_7 = $[$L]chars.science
 #page:1
 ^ Раса: @[$L]race ^
 ^ -------------------------------------- ^
-^ Воспроизводство:  @temp_1 ^
-^ Производство:     @temp_2 ^
-^ Хаотичность:      @temp_3 ^
-^ Атака:            @temp_4 ^
-^ Защита:           @temp_5 ^
-^ Шпионаж:          @temp_6 ^
-^ Наука:            @temp_7 ^
+^ <link=Увеличить;Воспроизводство>Воспроизводство:  @temp_1</link> ^
+^ <link=Увеличить;Производство>Производство:     @temp_2</link> ^
+^ <link=Увеличить;Хаотичность>Хаотичность:      @temp_3</link> ^
+^ <link=Увеличить;Атака>Атака:            @temp_4</link> ^
+^ <link=Увеличить;Защита>Защита:           @temp_5</link> ^
+^ <link=Увеличить;Шпионаж>Шпионаж:          @temp_6</link> ^
+^ <link=Увеличить;Наука>Наука:            @temp_7</link> ^
 ^ -------------------------------------- ^
 ^ Не распределено:  $[$L]bonus ^
 #end
@@ -4232,7 +4232,7 @@ $CRJ5  = 0
   #field:c2    #mod:2 // Координация роя (А+1..2)
   #field:c1    #mod:2 // Тактические компьютеры (З+1..2)
   #field:b3    #mod:2 // Продвинутая логистика (Х-1..2)
-  #field:b2    #mod:2 // Квантовая криптография (Р+1)
+  #field:b2    #mod:2 // Постквантовая криптография (Р+1)
   #field:b1    #mod:2 // Боевые дроны (А+1)
   #field:a3    #mod:2 // Продвинутое ИИ (И+1)
   #field:a2    #mod:2 // Гидропоника (П+1)
@@ -4242,55 +4242,50 @@ $CRJ5  = 0
 
 #var:fscyears #range:0..1000 #default:0 #hide
   #text:0..0 ''
-  #text:1..1000 '($fscyears циклов)'
+  #text:1..1 '($fscyears цикл)'
+  #text:2..4 '($fscyears цикла)'
+  #text:5..1000 '($fscyears циклов)'
 
 #macro:scdesc
   #text:0..15      ''
   #text:16..16     'Клонирование населения'
+  #text:17..17     'Клонирование населения @fscyears'
   #text:32..32     'Гидропоника'
+  #text:33..33     'Гидропоника @fscyears'
   #text:64..64     'Продвинутое ИИ'
+  #text:65..65     'Продвинутое ИИ @fscyears'
   #text:128..128   'Боевые дроны'
-  #text:256..256   'Квантовая криптография'
+  #text:129..129   'Боевые дроны @fscyears'
+  #text:256..256   'Постквантовая криптография'
+  #text:257..257   'Постквантовая криптография @fscyears'
   #text:512..512   'Продвинутая логистика'
+  #text:513..513   'Продвинутая логистика @fscyears'
   #text:1024..1024 'Тактические компьютеры'
+  #text:1025..1025 'Тактические компьютеры @fscyears'
   #text:2048..2048 'Координация роя'
+  #text:2049..2049 'Координация роя @fscyears'
   #text:4096..4096 'Беспроводная передача энергии'
-#end
-
-#macro:scdesce
-  #text:0..15      ''
-  #text:16..16     'Клонирование населения @fscyears'
-  #text:32..32     'Гидропоника @fscyears'
-  #text:64..64     'Продвинутое ИИ @fscyears'
-  #text:128..128   'Боевые дроны @fscyears'
-  #text:256..256   'Квантовая криптография @fscyears'
-  #text:512..512   'Продвинутая логистика @fscyears'
-  #text:1024..1024 'Тактические компьютеры @fscyears'
-  #text:2048..2048 'Координация роя @fscyears'
-  #text:4096..4096 'Беспроводная передача энергии @fscyears'
+  #text:4097..4097 'Беспроводная передача энергии @fscyears'
 #end
 
 #for:i:1..5
-  #var:fsc[$i]0 #range:0..8191 #default:0 #hide
+  #var:fsc[$i] #range:0..8191 #default:0 #hide
     #scdesc
-  #var:fsc[$i]1 #range:0..8191 #default:0 #hide
-    #scdesce
 #end
 
 #macro:scaim
 ^Исследования:^
 ^------------------------^
-@fsc10%@fsc11%
-@fsc20%@fsc21%
-@fsc30%@fsc31%
-@fsc40%@fsc41%
-@fsc50%@fsc51%
+@fsc1
+@fsc2
+@fsc3
+@fsc4
+@fsc5
 #end
 
 #site:science
 #for:i:1..5
-  $fsc[$i]0 = 0
-  $fsc[$i]1 = 0
+  $fsc[$i] = 0
 #end
 $fscyears = 5   // DEBUG:
 $fsc = 4368 + 2 // DEBUG:
@@ -4303,11 +4298,11 @@ $temp_9 = 4368 div 16 //$fsc div 16
 #case:science_view  { $temp_9 = 0 and $fsc.ix = 0 }
 #case:science_curr  { $temp_9 = 0 and $fsc.ix > 0 }
 $temp_7 = 16
-$temp_9 = ($fsc.level * 3) + $fsc.ix
+$temp_9 = ($fsc.level * 3) + $fsc.ix - 1
 #case:science_parse { $temp_9 > 0 and (($temp_9 mod 2) = 0) }
 #for:i:1..5
   #case:science_parse { $temp_9 > 0 and (($temp_9 mod 2) > 0) and $temp_8 = [$i] }
-    $fsc[$i]0 = $temp_7
+    $fsc[$i] = $temp_7
     $temp_8 = $temp_8 + 1
 #end
 
@@ -4319,7 +4314,7 @@ $temp_9 = $temp_9 div 2
 #site:science_curr
 #for:i:1..5
   #case:science_view { $temp_9 = 0 and $temp_8 = [$i] }
-    $fsc[$i]1 = $temp_7
+    $fsc[$i] = $temp_7 + 1
 #end
 #case:science_curr_cont { $temp_9 > 0 }
 
