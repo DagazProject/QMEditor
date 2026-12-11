@@ -4231,10 +4231,10 @@ $CRJ5  = 0
   #field:c3    #mod:2 // Беспроводная передача энергии (П+1..2)
   #field:c2    #mod:2 // Координация роя (А+1..2)
   #field:c1    #mod:2 // Тактические компьютеры (З+1..2)
-  #field:b3    #mod:2 // Продвинутая логистика (Х-1..2)
+  #field:b3    #mod:2 // Улучшенная логистика (Х-1..2)
   #field:b2    #mod:2 // Постквантовая криптография (Р+1)
   #field:b1    #mod:2 // Боевые дроны (А+1)
-  #field:a3    #mod:2 // Продвинутое ИИ (И+1)
+  #field:a3    #mod:2 // Продвинутый ИИ (И+1)
   #field:a2    #mod:2 // Гидропоника (П+1)
   #field:a1    #mod:2 // Клонирование населения (В+1..2)
   #field:level #mod:4 // Технологический уровень
@@ -4252,14 +4252,14 @@ $CRJ5  = 0
   #text:17..17     'Клонирование населения @fscyears'
   #text:32..32     'Гидропоника'
   #text:33..33     'Гидропоника @fscyears'
-  #text:64..64     'Продвинутое ИИ'
-  #text:65..65     'Продвинутое ИИ @fscyears'
+  #text:64..64     'Продвинутый ИИ'
+  #text:65..65     'Продвинутый ИИ @fscyears'
   #text:128..128   'Боевые дроны'
   #text:129..129   'Боевые дроны @fscyears'
   #text:256..256   'Постквантовая криптография'
   #text:257..257   'Постквантовая криптография @fscyears'
-  #text:512..512   'Продвинутая логистика'
-  #text:513..513   'Продвинутая логистика @fscyears'
+  #text:512..512   'Улучшенная логистика'
+  #text:513..513   'Улучшенная логистика @fscyears'
   #text:1024..1024 'Тактические компьютеры'
   #text:1025..1025 'Тактические компьютеры @fscyears'
   #text:2048..2048 'Координация роя'
@@ -4284,11 +4284,14 @@ $CRJ5  = 0
 #end
 
 #site:science
+$fscyears = 5   // DEBUG:
+$fsc = 4368 + 2 // DEBUG:
+#case:science_enter
+
+#site:science_enter
 #for:i:1..5
   $fsc[$i] = 0
 #end
-$fscyears = 5   // DEBUG:
-$fsc = 4368 + 2 // DEBUG:
 $temp_7 = 16
 $temp_8 = 1
 $temp_9 = 4368 div 16 //$fsc div 16
@@ -4323,9 +4326,80 @@ $temp_7 = $temp_7 * 2
 $temp_9 = $temp_9 - 1
 #case:science_curr
 
-#site:science_view #win
+#site:science_view
 #scaim
-// TODO: Если нет текущих исследований принять запрос на исследование на текущем тире
+#case:science_enter 'Остановить исследование' { $fsc.ix > 0 } #order:1
+$fsc.ix = 0
+$fscyears = 0
+#case:science_help 'Клонирование населения' { $fsc.ix = 0 and $fsc.a1 = 0 } #order:2
+$variant = 1
+$fscyears = 10
+$fsc.ix = 1
+#case:science_help 'Гидропоника' { $fsc.ix = 0 and $fsc.a2 = 0 } #order:2
+$variant = 2
+$fscyears = 5
+$fsc.ix = 2
+#case:science_help 'Продвинутый ИИ' { $fsc.ix = 0 and $fsc.a3 = 0 } #order:2
+$variant = 3
+$fscyears = 20
+$fsc.ix = 3
+#case:science_help 'Боевые дроны' { $fsc.ix = 0 and $fsc.b1 = 0 } #order:2
+$variant = 4
+$fscyears = 15
+$fsc.ix = 1
+#case:science_help 'Постквантовая криптография' { $fsc.ix = 0 and $fsc.b2 = 0 } #order:2
+$variant = 5
+$fscyears = 20
+$fsc.ix = 2
+#case:science_help 'Улучшенная логистика' { $fsc.ix = 0 and $fsc.b3 = 0 } #order:2
+$variant = 6
+$fscyears = 5
+$fsc.ix = 3
+#case:science_help 'Тактические компьютеры' { $fsc.ix = 0 and $fsc.c1 = 0 } #order:2
+$variant = 7
+$fscyears = 25
+$fsc.ix = 1
+#case:science_help 'Координация роя' { $fsc.ix = 0 and $fsc.c2 = 0 } #order:2
+$variant = 8
+$fscyears = 15
+$fsc.ix = 2
+#case:science_help 'Беспроводная передача энергии' { $fsc.ix = 0 and $fsc.c3 = 0 } #order:2
+$variant = 9
+$fscyears = 20
+$fsc.ix = 3
+#case:main 'Назад' #order:9
+
+#site:science_help { $variant }
+#page:1
+^Клонирование населения^
+^-----------------------------^
+#page:2
+^Гидропоника^
+^-----------------------------^
+#page:3
+^Продвинутый ИИ^
+^-----------------------------^
+#page:4
+^Боевые дроны^
+^-----------------------------^
+#page:5
+^Постквантовая криптография^
+^-----------------------------^
+#page:6
+^Улучшенная логистика^
+^-----------------------------^
+#page:7
+^Тактические компьютеры^
+^-----------------------------^
+#page:8
+^Координация роя^
+^-----------------------------^
+#page:9
+^Беспроводная передача энергии^
+^-----------------------------^
+#case:science_view 'Назад' #order:9
+$fscyears = 0
+$fsc.ix = 0
 
 #position:entry:96:399
 #position:inc:96:441
