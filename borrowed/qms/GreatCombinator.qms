@@ -1,0 +1,142 @@
+﻿#macro:cell
+  #text:0..0 ''
+  #text:1..1 'x'
+  #text:2..2 'y'
+  #text:3..3 'z'
+  #text:4..4 'a'
+  #text:5..5 'b'
+  #text:9..9 '|'
+  #text:10..10 '('
+  #text:11..11 ')'
+  #text:12..12 '<link=Закрыть скобку>…)</link>'
+  #text:13..13 'S'
+  #text:14..14 'K'
+  #text:15..15 'I'
+  #text:16..16 'B'
+  #text:17..17 'C'
+  #text:18..18 'D'
+  #text:19..19 'Y'
+  #text:20..20 'Z'
+#end
+
+#for:i:1..20
+  #var:t[$i] #range:0..100 #default:0 #hide
+  #var:c[$i] #range:0..100 #default:0 #hide
+    #cell
+#end
+
+#var:level #range:1..10 #default:1 #hide
+#var:brackets #range:0..10 #default:0 #hide
+#var:pos #range:0..100 #default:0 #hide
+#var:char #range:0..20 #default:0 #hide
+
+#var:temp_1 #range:0..1000 #default:0 #hide
+#var:temp_2 #range:0..1000 #default:0 #hide
+
+#var:margin #range:0..100 #default:0 #hide // $pos + 2 * $brackets
+  #text:0..0   ''
+  #text:1..1   ' '
+  #text:2..2   '  '
+  #text:3..3   '   '
+  #text:4..4   '    '
+  #text:5..5   '     '
+  #text:6..6   '      '
+  #text:7..7   '       '
+  #text:8..8   '        '
+  #text:9..9   '         '
+  #text:10..10 '          '
+  #text:11..11 '           '
+  #text:12..12 '            '
+  #text:13..13 '             '
+  #text:14..14 '              '
+  #text:15..15 '               '
+  #text:16..16 '                '
+  #text:17..17 '                 '
+  #text:18..18 '                  '
+  #text:19..19 '                   '
+  #text:20..20 '                    '
+
+#macro:aim
+^@c1@c2@c3@c4@c5@c6@c7@c8@c9@c10@c11@c12@c13@c14@c15@c16@c17@c18@c19@c20^
+^@margin|x^
+^--------------------------------------------^
+#end
+
+#site:init #default
+$c1 = 9
+$c2 = 1
+$pos = 0
+$margin = 0
+#case:edit 'Играть'
+
+#site:edit { $level }
+#page:1
+#aim
+^%K%|xy  = x^
+^%S%|xyz = xz(yz)^
+
+^[<link=Открыть скобку><clr>(<clrEnd></link>] [<link=Закрыть скобку><clr>)<clrEnd></link>] [<link=Добавить S><clr>S<clrEnd></link>] [<link=Добавить K><clr>K<clrEnd></link>]^
+
+Слова %истинной речи% способны изменять реальность. Но начинать следует с простого. 
+Составьте слово, сохраняющее объект неизменным.
+#page:2
+#aim
+^%K%|xy  = x^
+^%S%|xyz = xz(yz)^
+^%I%|x   = x^
+
+^[<link=Открыть скобку><clr>(<clrEnd></link>] [<link=Закрыть скобку><clr>)<clrEnd></link>] [<link=Добавить S><clr>S<clrEnd></link>] [<link=Добавить K><clr>K<clrEnd></link>] [<link=Добавить I><clr>I<clrEnd></link>]^
+#case:edit_sym 'Открыть скобку' { $level > 1 } #order:1
+$char = 10
+#case:edit_sym 'Закрыть скобку' { $level > 1 and $brackets > 0 } #order:2
+$char = 11
+#case:edit_sym 'Добавить S' #order:3
+$char = 13
+#case:edit_sym 'Добавить K' #order:3
+$char = 14
+#case:edit_sym 'Добавить I' { $level > 1 } #order:3
+$char = 15
+#case:execute 'Выполнить' #order:5 // По шагам
+
+#site:shift
+$temp_2 = 20
+#case:shift_1
+
+#site:shift_1
+$temp_2 = $temp_2 - 1
+#case:shift_end { $temp_2 <= $temp_1 }
+#for:i:1..19
+  #case:shift_2 { $temp_2 = [$i] }
+    $c[$i + 1] = $c[$i]
+#end
+
+#site:shift_2
+#case:shift_1
+
+#site:shift_end
+#return
+
+#site:edit_sym
+$temp_1 = $pos
+#case:shift #return:edit_sym_1
+
+#site:edit_sym_1
+$pos = $pos + 1
+$margin = $margin + 1
+#for:i:1..20
+  #case:edit { $pos = [$i] }
+     $c[$i] = $char
+     $char = 0
+#end
+
+#site:execute
+
+#position:init:96:651
+#position:edit:224:651
+#position:edit_sym:224:735
+#position:shift:288:735
+#position:shift_1:352:735
+#position:shift_2:544:735
+#position:shift_end:352:567
+#position:edit_sym_1:224:567
+#position:execute:96:525
