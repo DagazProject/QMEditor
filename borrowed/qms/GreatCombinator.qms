@@ -1,4 +1,6 @@
-﻿#macro:cell
+﻿// TODO: При добавлении второго символа под скобку продублировалась открывающая скобка (нестабильно)
+
+#macro:cell
   #text:0..0 ''
   #text:1..1 'x'
   #text:2..2 'y'
@@ -6,8 +8,8 @@
   #text:4..4 'a'
   #text:5..5 'b'
   #text:9..9 '|'
-  #text:10..10 '('
-  #text:11..11 ')'
+  #text:10..10 '<link=Удалить символ>(</link>'
+  #text:11..11 '<link=Удалить символ>)</link>'
   #text:12..12 '<link=Закрыть скобку>…)</link>'
   #text:13..13 '<link=Удалить символ>S</link>'
   #text:14..14 '<link=Удалить символ>K</link>'
@@ -26,9 +28,10 @@
 #end
 
 #var:level #range:1..10 #default:1 #hide
-#var:brackets #range:0..10 #default:0 #hide
+#var:brackets #range:0..10 #default:0 #hide // Количество открытых скобок
 #var:valid #range:0..1 #default:0 #hide
 #var:pos #range:0..100 #default:0 #hide
+#var:clos #range:0..100 #default:0 #hide // Позиция первой незакрытой скобки
 #var:char #range:0..20 #default:0 #hide
 
 #var:temp_1 #range:0..1000 #default:0 #hide
@@ -65,9 +68,12 @@
 #end
 
 #site:init #default
+#page:1
+...
 $c1 = 9
 $c2 = 1
 $pos = 0
+$clos = 0
 $margin = 0
 #case:edit 'Играть'
 
@@ -90,17 +96,17 @@ $margin = 0
 ^[<link=Открыть скобку><clr>(<clrEnd></link>] [<link=Закрыть скобку><clr>)<clrEnd></link>] [<link=Добавить S><clr>S<clrEnd></link>] [<link=Добавить K><clr>K<clrEnd></link>] [<link=Добавить I><clr>I<clrEnd></link>]^
 
 Теперь у нас есть %базис%. С его помощью можно выразить любое действие.
-#case:edit_sym 'Открыть скобку' { $level > 1 } #order:1
-$char = 10
-#case:edit_sym 'Закрыть скобку' { $level > 1 and $brackets > 0 } #order:2
-$char = 11
-#case:edit_sym 'Добавить S' #order:3
+//#case:open_bracket 'Открыть скобку' { $level > 1 and $margin < 15 } #order:1
+#case:open_bracket 'Открыть скобку' { $margin < 15 } #order:1
+//#case:close_bracket 'Закрыть скобку' { $level > 1 and $brackets > 0 } #order:2
+#case:close_bracket 'Закрыть скобку' { $brackets > 0 } #order:2
+#case:edit_sym 'Добавить S' { $margin < 15 } #order:3
 $char = 13
-#case:edit_sym 'Добавить K' #order:3
+#case:edit_sym 'Добавить K' { $margin < 15 } #order:3
 $char = 14
-#case:edit_sym 'Добавить I' { $level > 1 } #order:3
+#case:edit_sym 'Добавить I' { $level > 1 and $margin < 15 } #order:3
 $char = 15
-#case:del_sym 'Удалить символ' { $pos > 0 }
+#case:del_sym 'Удалить символ' { $pos > 0 } // TODO: Добавить удаление скобок
 #case:execute 'Выполнить' { $brackets = 0 and $valid = 1 } #order:5 // По шагам
 
 #site:shift
@@ -119,18 +125,24 @@ $temp_2 = $temp_2 - 1
 #return
 
 #site:unshift
-$temp_2 = $pos
-#case:unshift_1
-#site:unshift_1
 $temp_2 = $temp_2 + 1
 #case:unshift_end { $temp_2 > 20 }
 #for:i:2..20
-  #case:unshift_2 { $temp_2 = [$i] }
+  #case:unshift_1 { $temp_2 = [$i] }
     $c[$i - 1] = $c[$i]
 #end
-#site:unshift_2
-#case:unshift_1
+#site:unshift_1
+#case:unshift
 #site:unshift_end
+#return
+
+#site:add_sym
+#for:i:1..20
+  #case:add_sym_end { $temp_3 = [$i] }
+     $c[$i] = $char
+     $char = 0
+#end
+#site:add_sym_end
 #return
 
 #site:edit_sym
@@ -138,17 +150,46 @@ $temp_1 = $pos
 #case:shift #return:edit_sym_1
 #site:edit_sym_1
 $pos = $pos + 1
+$clos = $clos + 1
 $margin = $margin + 1
-#for:i:1..20
-  #case:edit { $pos = [$i] }
-     $c[$i] = $char
-     $char = 0
-#end
+#case:add_sym #return:edit
+$temp_3 = $pos
 
 #site:del_sym
 #case:unshift #return:del_sym_1
+$temp_2 = $pos
 #site:del_sym_1
 $pos = $pos - 1
+$margin = $margin - 1
+#case:edit
+
+#site:open_bracket
+$temp_1 = $pos
+#case:shift #return:open_bracket_1
+#site:open_bracket_1
+$pos = $pos + 1
+$clos = $clos + 1
+$margin = $margin + 1
+$brackets = $brackets + 1
+$valid = 0
+#case:add_sym #return:open_bracket_2
+$temp_3 = $pos
+$char = 10
+#site:open_bracket_2
+$temp_1 = $pos
+#case:shift #return:open_bracket_3
+#site:open_bracket_3
+$clos = $clos + 1
+$margin = $margin + 2
+#case:add_sym #return:edit
+$temp_3 = $pos + 1
+$char = 12
+
+#site:close_bracket
+#case:add_sym #return:close_bracket_1
+$temp_3 = $clos // TODO: Вложенные скобки
+$char = 11
+#site:close_bracket_1
 $margin = $margin - 1
 #case:edit
 
@@ -167,6 +208,14 @@ $margin = $margin - 1
 #position:del_sym:288:651
 #position:unshift:352:651
 #position:unshift_1:416:651
-#position:unshift_2:608:651
 #position:unshift_end:416:567
 #position:del_sym_1:288:609
+
+#position:open_bracket:480:567
+#position:close_bracket:544:567
+#position:add_sym:480:651
+#position:add_sym_end:608:651
+#position:open_bracket_1:416:735
+#position:open_bracket_3:480:735
+#position:close_bracket_1:544:651
+#position:open_bracket_2:608:567
