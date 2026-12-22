@@ -1,4 +1,4 @@
-﻿// TODO: При добавлении второго символа под скобку продублировалась открывающая скобка (нестабильно)
+﻿// TODO: Не закрывает скобку после редактирования внутри скобок
 
 #macro:cell
   #text:0..0 ''
@@ -116,7 +116,7 @@ $temp_2 = 20
 $temp_2 = $temp_2 - 1
 #case:shift_end { $temp_2 <= $temp_1 }
 #for:i:1..19
-  #case:shift_2 { $temp_2 = [$i] }
+  #case:shift_2 { $temp_2 = [$i] and $temp_2 > $temp_1 }
     $c[$i + 1] = $c[$i]
 #end
 #site:shift_2
@@ -128,7 +128,7 @@ $temp_2 = $temp_2 - 1
 $temp_2 = $temp_2 + 1
 #case:unshift_end { $temp_2 > 20 }
 #for:i:2..20
-  #case:unshift_1 { $temp_2 = [$i] }
+  #case:unshift_1 { $temp_2 = [$i] and $temp_2 <= 20 }
     $c[$i - 1] = $c[$i]
 #end
 #site:unshift_1
