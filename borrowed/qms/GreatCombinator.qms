@@ -140,9 +140,10 @@ $temp_2 = $temp_2 + 1
 #for:i:1..20
   #case:add_sym_end { $temp_3 = [$i] }
      $c[$i] = $char
-     $char = 0
 #end
 #site:add_sym_end
+  $char = 0
+  $temp_3 = 0
 #return
 
 #site:edit_sym
