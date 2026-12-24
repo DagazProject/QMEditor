@@ -1,6 +1,4 @@
-﻿// TODO: Не закрывает скобку после редактирования внутри скобок
-
-#macro:cell
+﻿#macro:cell
   #text:0..0 ''
   #text:1..1 'x'
   #text:2..2 'y'
@@ -33,6 +31,13 @@
 #var:pos #range:0..100 #default:0 #hide
 #var:clos #range:0..100 #default:0 #hide // Позиция первой незакрытой скобки
 #var:char #range:0..20 #default:0 #hide
+
+#var:status #range:0..9 #default:0 #hide
+  #text:0..0 ''
+  #text:1..1 'Ожидается один аргумент'
+  #text:2..2 'Ожидается два аргумента'
+  #text:3..3 'Ожидается три аргумента'
+  #text:9..9 'Ожидается комбинатор'
 
 #var:temp_1 #range:0..1000 #default:0 #hide
 #var:temp_2 #range:0..1000 #default:0 #hide
@@ -75,6 +80,7 @@ $c2 = 1
 $pos = 0
 $clos = 0
 $margin = 0
+$status = 0
 #case:edit 'Играть'
 
 #site:edit { $level }
@@ -99,14 +105,14 @@ $margin = 0
 //#case:open_bracket 'Открыть скобку' { $level > 1 and $margin < 15 } #order:1
 #case:open_bracket 'Открыть скобку' { $margin < 15 } #order:1
 //#case:close_bracket 'Закрыть скобку' { $level > 1 and $brackets > 0 } #order:2
-#case:close_bracket 'Закрыть скобку' { $brackets > 0 } #order:2
+#case:close_bracket 'Закрыть скобку' { $brackets > 0 and $status = 0 } #order:2
 #case:edit_sym 'Добавить S' { $margin < 15 } #order:3
 $char = 13
 #case:edit_sym 'Добавить K' { $margin < 15 } #order:3
 $char = 14
 #case:edit_sym 'Добавить I' { $level > 1 and $margin < 15 } #order:3
 $char = 15
-#case:del_sym 'Удалить символ' { $pos > 0 } // TODO: Добавить удаление скобок
+#case:del_sym 'Удалить символ' { $pos > 0 }
 #case:execute 'Выполнить' { $brackets = 0 and $valid = 1 } #order:5 // По шагам
 
 #site:shift
@@ -146,6 +152,14 @@ $temp_2 = $temp_2 + 1
   $temp_3 = 0
 #return
 
+#site:get_sym
+#for:i:1..20
+  #case:get_sym_end { $temp_2 = [$i] }
+     $temp_3 = $c[$i]
+#end
+#site:get_sym_end
+#return
+
 #site:edit_sym
 $temp_1 = $pos
 #case:shift #return:edit_sym_1
@@ -153,13 +167,38 @@ $temp_1 = $pos
 $pos = $pos + 1
 $clos = $clos + 1
 $margin = $margin + 1
+#case:edit_sym_2 { $status <> 9 }
+$status = $status - 1
+#case:edit_sym_2 { $status = 9 and $char = 13 } // S
+$status = 3
+#case:edit_sym_2 { $status = 9 and $char = 14 } // K
+$status = 2
+#case:edit_sym_2 { $status = 9 and $char = 15 } // I
+$status = 1
+#site:edit_sym_2
 #case:add_sym #return:edit
 $temp_3 = $pos
 
 #site:del_sym
-#case:unshift #return:del_sym_1
+#case:get_sym #return:del_sym_1
 $temp_2 = $pos
 #site:del_sym_1
+#case:unshift { $temp_3 <> 11 } #return:del_sym_2
+$status = $status + 1
+#case:add_sym { $temp_3 = 11 } #return:del_sym_3
+$char = 12
+$temp_3 = $pos
+$margin = $margin + 2
+$brackets = $brackets + 1
+$clos = $pos
+$status = 0
+#site:del_sym_2
+#case:del_sym_3 { $temp_3 <> 10 }
+#case:unshift { $temp_3 = 10 } #return:del_sym_3
+$status = 0
+$temp_2 = $pos
+$margin = $margin - 1
+#site:del_sym_3
 $pos = $pos - 1
 $margin = $margin - 1
 #case:edit
@@ -168,11 +207,12 @@ $margin = $margin - 1
 $temp_1 = $pos
 #case:shift #return:open_bracket_1
 #site:open_bracket_1
+$clos = $pos + 1
 $pos = $pos + 1
-$clos = $clos + 1
 $margin = $margin + 1
 $brackets = $brackets + 1
 $valid = 0
+$status = 9
 #case:add_sym #return:open_bracket_2
 $temp_3 = $pos
 $char = 10
@@ -188,10 +228,13 @@ $char = 12
 
 #site:close_bracket
 #case:add_sym #return:close_bracket_1
-$temp_3 = $clos // TODO: Вложенные скобки
+$status = 9
+$temp_3 = $clos
 $char = 11
 #site:close_bracket_1
 $margin = $margin - 1
+$clos = $pos + 2
+$pos = $pos + 1
 #case:edit
 
 #site:execute
@@ -205,13 +248,11 @@ $margin = $margin - 1
 #position:shift_end:352:567
 #position:edit_sym_1:224:567
 #position:execute:96:525
-
 #position:del_sym:288:651
 #position:unshift:352:651
 #position:unshift_1:416:651
 #position:unshift_end:416:567
 #position:del_sym_1:288:609
-
 #position:open_bracket:480:567
 #position:close_bracket:544:567
 #position:add_sym:480:651
@@ -220,3 +261,9 @@ $margin = $margin - 1
 #position:open_bracket_3:480:735
 #position:close_bracket_1:544:651
 #position:open_bracket_2:608:567
+
+#position:get_sym:480:525
+#position:get_sym_end:544:525
+#position:del_sym_3:288:525
+#position:edit_sym_2:352:525
+#position:del_sym_2:416:525
